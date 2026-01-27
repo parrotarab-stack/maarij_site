@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معراج | محراب الأسئلة</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛰️ مَعراج</h1>
+            <p class="tagline">مِنْ ظُلُمَاتِ السُّؤَالِ إِلَى نُورِ الْجَوَابِ</p>
+            <p class="subtitle">هذا المكان هو ظلٌّ لجليس حكيم. اطرح سؤالك، وسنرد بنور ما عندنا.</p>
+        </header>
+
+        <main>
+            <a href="ask.html" class="ask-button">➕ اطرح سؤالاً جديداً (سري تماماً)</a>
+
+            <div class="answers-section" id="answersContainer">
+                <!-- ستحمل الأسئلة والأجوبة هنا تلقائياً -->
+                <p>جاري تحميل الإجابات...</p>
+            </div>
+        </main>
+
+        <footer>
+            <p>كل الأسئلة تُعالج بحكمة وستر. الإجابات عامة ولا تحل محل فتاوى العلماء.</p>
+        </footer>
+    </div>
+
+    <script>
+        // دالة لجلب وعرض الإجابات من ملف answers.json
+        async function loadAnswers() {
+            try {
+                const response = await fetch('answers.json');
+                if (!response.ok) throw new Error('لم يتم العثور على الإجابات بعد');
+                const answers = await response.json();
+
+                const container = document.getElementById('answersContainer');
+                container.innerHTML = '';
+
+                if (answers.length === 0) {
+                    container.innerHTML = '<p class="no-answers">لا توجد إجابات منشورة بعد. كن أول من يسأل.</p>';
+                    return;
+                }
+
+                // اعرض كل إجابة
+                answers.forEach(item => {
+                    const answerEl = document.createElement('div');
+                    answerEl.className = 'answer-card';
+                    answerEl.innerHTML = `
+                        <div class="question">❓ السؤال: ${item.q}</div>
+                        <div class="answer">💡 الجواب: ${item.a}</div>
+                        <div class="date">📅 ${item.date}</div>
+                    `;
+                    container.appendChild(answerEl);
+                });
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('answersContainer').innerHTML =
+                    '<p class="error">عذراً، حصل خطأ في تحميل الإجابات. يرجى المحاولة لاحقاً.</p>';
+            }
+        }
+        // حمّل الإجابات عند فتح الصفحة
+        loadAnswers();
+    </script>
+</body>
+</html>
